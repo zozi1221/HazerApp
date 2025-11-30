@@ -6,6 +6,7 @@ import '../app/app_state.dart';
 import '../core/api_exception.dart';
 import '../models/employee_balance.dart';
 import '../models/session.dart';
+import '../widgets/loading_video.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -129,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(24.0),
-                  child: CircularProgressIndicator(),
+                  child: LoadingVideo(size: 100),
                 ),
               )
             else
@@ -402,9 +403,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: appState.isBusy
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    width: 24,
+                    height: 24,
+                    child: LoadingVideo(size: 24),
                   )
                 : const Text('تسجيل الدخول'),
           ),
@@ -622,9 +623,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: appState.isBusy
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    width: 24,
+                    height: 24,
+                    child: LoadingVideo(size: 24),
                   )
                 : const Text('تسجيل الخروج'),
           ),
@@ -739,9 +740,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: appState.isBusy
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    width: 24,
+                    height: 24,
+                    child: LoadingVideo(size: 24),
                   )
                 : const Text('إضافة زمنية'),
           ),
@@ -842,9 +843,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: appState.isBusy
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    width: 24,
+                    height: 24,
+                    child: LoadingVideo(size: 24),
                   )
                 : const Text('عرض'),
           ),

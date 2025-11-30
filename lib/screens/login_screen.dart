@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../app/app_state.dart';
+import '../widgets/loading_video.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -101,9 +102,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               appState.isBusy ? null : () => _submit(appState),
                           icon: appState.isBusy
                               ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  width: 24,
+                                  height: 24,
+                                  child: LoadingVideo(size: 24),
                                 )
                               : const Icon(Icons.login),
                           label: const Text('تسجيل الدخول'),

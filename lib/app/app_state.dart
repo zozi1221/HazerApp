@@ -8,6 +8,7 @@ import '../models/employee.dart';
 import '../models/employee_balance.dart';
 import '../models/login_response.dart';
 import '../models/monthly_summary.dart';
+import '../models/session.dart';
 import '../models/time_off_response.dart';
 
 class AppState extends ChangeNotifier {
@@ -226,6 +227,21 @@ class AppState extends ChangeNotifier {
       throw ApiException(error);
     }
     return response;
+  }
+
+  Future<List<Session>> fetchSessions({required int days}) async {
+    List<Session> sessions = [];
+    final error = await _runGuarded(() async {
+      sessions = await _apiClient.getSessions(
+        token: _tokenOrThrow(),
+        days: days,
+      );
+    });
+
+    if (error != null) {
+      throw ApiException(error);
+    }
+    return sessions;
   }
 
   Future<String?> _runGuarded(Future<void> Function() task) async {

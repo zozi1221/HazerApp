@@ -1,3 +1,3 @@
 class AppConfig {
-  static const String baseUrl = 'http://hazerapi.somee.com';
+  static const String baseUrl = 'https://hazerapi.onrender.com';
 }

@@ -7,6 +7,7 @@ import '../models/employee.dart';
 import '../models/employee_balance.dart';
 import '../models/login_response.dart';
 import '../models/monthly_summary.dart';
+import '../models/session.dart';
 import '../models/time_off_response.dart';
 import 'api_exception.dart';
 import 'app_config.dart';
@@ -160,6 +161,24 @@ class ApiClient {
 
     final data = _parse(response);
     return EmployeesResponse.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<List<Session>> getSessions({
+    required String token,
+    required int days,
+  }) async {
+    final response = await _client.get(
+      _uri('/auth/sessions', {'days': days.toString()}),
+      headers: _headers(token: token),
+    );
+
+    final data = _parse(response);
+    if (data is List) {
+      return data
+          .map((e) => Session.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+    throw ApiException('Unexpected sessions response format');
   }
 
   Uri _uri(String path, [Map<String, String>? query]) {

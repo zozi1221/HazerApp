@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../app/app_state.dart';
 import '../core/api_exception.dart';
 import '../models/employee_balance.dart';
+import '../models/session.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -74,6 +75,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 : () => _showProfileDialog(context, appState),
             icon: const Icon(Icons.person),
             tooltip: 'الملف الشخصي',
+          ),
+          IconButton(
+            onPressed: appState.isBusy
+                ? null
+                : () => _showSessionsDialog(context, appState),
+            icon: const Icon(Icons.calendar_today),
+            tooltip: 'عرض الأيام التي أخذ بها زمنية',
           ),
           IconButton(
             onPressed: appState.isBusy ? null : () => appState.logout(),
@@ -792,6 +800,191 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _showSessionsDialog(BuildContext context, AppState appState) async {
+    final daysController = TextEditingController(text: '30');
+
+    if (!context.mounted) return;
+    await showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عرض الأيام التي أخذ بها زمنية'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('ادخل اليوم'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: daysController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'عدد الأيام',
+                border: OutlineInputBorder(),
+                hintText: '30',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('إلغاء'),
+          ),
+          ElevatedButton(
+            onPressed: appState.isBusy
+                ? null
+                : () => _handleFetchSessions(dialogContext, appState, daysController),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue,
+              foregroundColor: Colors.white,
+            ),
+            child: appState.isBusy
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('عرض'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleFetchSessions(
+      BuildContext dialogContext, AppState appState, TextEditingController daysController) async {
+    final days = int.tryParse(daysController.text) ?? 30;
+    try {
+      final sessions = await appState.fetchSessions(days: days);
+      if (!dialogContext.mounted) return;
+      Navigator.of(dialogContext).pop();
+
+      if (!mounted) return;
+      await showDialog(
+        context: context,
+        builder: (resultContext) => AlertDialog(
+          title: Text('الجلسات (آخر $days يوم)'),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: 400,
+            child: sessions.isEmpty
+                ? const Center(child: Text('لا توجد جلسات'))
+                : ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: sessions.length,
+                    itemBuilder: (context, index) {
+                      final session = sessions[index];
+                      return _SessionCard(session: session);
+                    },
+                  ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(resultContext).pop(),
+              child: const Text('إغلاق'),
+            ),
+          ],
+        ),
+      );
+    } on ApiException catch (error) {
+      if (!dialogContext.mounted) return;
+      ScaffoldMessenger.of(dialogContext).showSnackBar(
+        SnackBar(
+          content: Text(error.message),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } catch (e) {
+      if (!dialogContext.mounted) return;
+      ScaffoldMessenger.of(dialogContext).showSnackBar(
+        SnackBar(
+          content: Text('حدث خطأ: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+}
+
+class _SessionCard extends StatelessWidget {
+  const _SessionCard({required this.session});
+
+  final Session session;
+
+  String _formatDateTime(String? dateTime) {
+    if (dateTime == null || dateTime.isEmpty) return 'غير متوفر';
+    try {
+      final dt = DateTime.parse(dateTime);
+      final dateFormat = DateFormat('yyyy-MM-dd HH:mm', 'ar');
+      return dateFormat.format(dt);
+    } catch (e) {
+      return dateTime;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SessionInfoRow(
+              label: 'وقت الدخول:',
+              value: _formatDateTime(session.loginTime),
+            ),
+            if (session.logoutTime != null) ...[
+              const SizedBox(height: 8),
+              _SessionInfoRow(
+                label: 'وقت الخروج:',
+                value: _formatDateTime(session.logoutTime),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SessionInfoRow extends StatelessWidget {
+  const _SessionInfoRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Colors.black54,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.black87,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
